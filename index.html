@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Steward Application - Full Data Flow</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .flow-container { border-left: 4px solid #3b82f6; margin-left: 20px; padding-left: 20px; }
+        .step-node { position: relative; margin-bottom: 1.5rem; }
+        .step-node::before { 
+            content: '↓'; position: absolute; left: -28px; top: 20px; 
+            color: #3b82f6; font-weight: bold; font-size: 1.2rem;
+        }
+        .step-node:last-child::before { content: ''; }
+        .section-box { border: 2px solid #e2e8f0; border-radius: 12px; padding: 24px; background: white; height: 100%; }
+        .ark-box { background: #f8fafc; border: 2px dashed #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-100 p-6 md:p-12 font-sans text-slate-800">
+
+    <div class="max-w-7xl mx-auto">
+        <header class="text-center mb-12">
+            <h1 class="text-3xl font-black tracking-tighter uppercase">Steward Web Application - Complete Data Flow</h1>
+            <div class="h-1 w-24 bg-blue-600 mx-auto mt-4"></div>
+        </header>
+
+        <div class="section-box ark-box mb-8">
+            <h2 class="text-xl font-bold mb-4 text-slate-600 underline">ARK ECOSYSTEM</h2>
+            <div class="grid md:grid-cols-2 gap-4">
+                <div class="p-4 bg-white border rounded shadow-sm">
+                    <p class="font-bold">Login Service</p>
+                </div>
+                <div class="p-4 bg-white border rounded shadow-sm">
+                    <p class="font-bold">Ark Main Service</p>
+                    <ul class="text-sm mt-2">
+                        <li>- Core Identity</li>
+                        <li>- Organization Management</li>
+                        <li>- Verification Storage</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <div class="section-box">
+                <h3 class="font-black text-blue-700 mb-6 border-b pb-2 uppercase text-sm tracking-widest">1. Authentication & Access Flow</h3>
+                <div class="flow-container">
+                    <div class="step-node">1. User clicks "Steward Services" from Ark</div>
+                    <div class="step-node">2. Ark redirects user to Steward web app with user token</div>
+                    <div class="step-node">3. Steward receives the user token from Ark</div>
+                    <div class="step-node">4. Steward sends the token to Ark Main Service to validate if user is valid or not</div>
+                    <div class="step-node">5. Ark Main Service validates the token</div>
+                    <div class="step-node">6. If user is valid, Ark returns user details (name, DOB, email) to Steward</div>
+                    <div class="step-node">7. Steward stores the user details in context (name, DOB, email)</div>
+                    <div class="step-node">8. If user is not valid, access is denied</div>
+                </div>
+            </div>
+
+            <div class="section-box">
+                <h3 class="font-black text-blue-700 mb-6 border-b pb-2 uppercase text-sm tracking-widest">2. First Time Service Creation Flow</h3>
+                <div class="flow-container">
+                    <div class="step-node">9. When user creates a service for the first time</div>
+                    <div class="step-node">10. The fields like name, DOB, email stored in context are displayed in profile section</div>
+                    <div class="step-node">11. User fills the service details</div>
+                    <div class="step-node">12. Once user submits the service details</div>
+                    <div class="step-node">13. User's profile related details (name, DOB, email) are stored in Steward DB</div>
+                    <div class="step-node">14. Service details are also stored in Steward DB</div>
+                </div>
+            </div>
+
+            <div class="section-box">
+                <h3 class="font-black text-blue-700 mb-6 border-b pb-2 uppercase text-sm tracking-widest">3. Subsequent Service Creation Flow</h3>
+                <div class="flow-container">
+                    <div class="step-node">15. If user creates another service</div>
+                    <div class="step-node">16. User does not need to fill profile details</div>
+                    <div class="step-node">17. User can just fill the service details and submit</div>
+                </div>
+            </div>
+
+            <div class="section-box">
+                <h3 class="font-black text-blue-700 mb-6 border-b pb-2 uppercase text-sm tracking-widest">4. Organization Linking Flow</h3>
+                <div class="flow-container">
+                    <div class="step-node">18. To link the organization, Steward contacts Ark Main Service</div>
+                    <div class="step-node">19. Ark Main Service returns list of organizations that user is part of</div>
+                    <div class="step-node">20. User selects one organization from the list</div>
+                    <div class="step-node">21. Selected organization is linked to the service</div>
+                </div>
+            </div>
+
+            <div class="section-box">
+                <h3 class="font-black text-blue-700 mb-6 border-b pb-2 uppercase text-sm tracking-widest">5. Verification Request Flow (Webhook)</h3>
+                <div class="flow-container">
+                    <div class="step-node">22. When service is posted/submitted for verification</div>
+                    <div class="step-node">23. A webhook is triggered from Steward to Ark</div>
+                    <div class="step-node">24. Ark stores the verification request details</div>
+                    <div class="step-node">25. Request is sent to the selected organization's global admins to review</div>
+                    <div class="step-node">26. Organization global admins can approve or reject the verification</div>
+                </div>
+            </div>
+
+            <div class="section-box">
+                <h3 class="font-black text-blue-700 mb-6 border-b pb-2 uppercase text-sm tracking-widest">6. Verification Approval/Rejection Flow</h3>
+                <div class="flow-container">
+                    <div class="step-node">27. When organization global admin approves or rejects the verification</div>
+                    <div class="step-node">28. A push notification is sent to the user who requested verification: "Your verification is accepted" OR "Your verification is rejected"</div>
+                    <div class="step-node">29. Ark sends the verification result back to Steward</div>
+                    <div class="step-node">30. If verification is approved: A verified user badge is added to user's posted services & User cannot edit their organization linking anymore (locked)</div>
+                    <div class="step-node">31. If verification is rejected: User can request verification from other organization global admins they are part of</div>
+                    <div class="step-node">32. If no response from organization global admins: User can request verification to other org global admins they are part of</div>
+                </div>
+            </div>
+
+            <div class="section-box">
+                <h3 class="font-black text-blue-700 mb-6 border-b pb-2 uppercase text-sm tracking-widest">7. Service Request Reminder Flow</h3>
+                <div class="flow-container">
+                    <div class="step-node">33. When a user requests a posted service</div>
+                    <div class="step-node">34. After two weeks, a notification is sent to the owner of that service</div>
+                    <div class="step-node">35. Notification message: "Reminder - whether service is completed or not"</div>
+                </div>
+            </div>
+
+            <div class="section-box">
+                <h3 class="font-black text-blue-700 mb-6 border-b pb-2 uppercase text-sm tracking-widest">8. Chat System Integration Flow</h3>
+                <div class="flow-container">
+                    <div class="step-node">36. User can chat with the owner who posted the service regarding that service</div>
+                    <div class="step-node">37. This chat is built separately and integrated with Steward</div>
+                    <div class="step-node">38. Whatever the user and service owner chat is stored in the Chat System</div>
+                    <div class="step-node">39. Chat conversations are retrieved from the Chat System</div>
+                    <div class="step-node">40. This chat app is rendered with the help of iframe in Steward web app</div>
+                    <div class="step-node">41. The behavior of chat is applied for job opportunity as well</div>
+                </div>
+            </div>
+
+            <div class="section-box">
+                <h3 class="font-black text-blue-700 mb-6 border-b pb-2 uppercase text-sm tracking-widest">9. Job Opportunity Posting Flow</h3>
+                <div class="flow-container">
+                    <div class="step-node">42. User can post job opportunities</div>
+                    <div class="step-node">43. For posting jobs, user does NOT need to be part of Ark</div>
+                    <div class="step-node">44. User fills job details - what they want to be done</div>
+                    <div class="step-node">45. User submits the job post</div>
+                    <div class="step-node">46. Posted jobs are displayed to other Steward users</div>
+                </div>
+            </div>
+
+            <div class="section-box">
+                <h3 class="font-black text-blue-700 mb-6 border-b pb-2 uppercase text-sm tracking-widest">10. Job Request and Assignment Flow</h3>
+                <div class="flow-container">
+                    <div class="step-node">47. Other Steward users can request the posted job</div>
+                    <div class="step-node">48. Users can chat with job owner using the chat system (iframe)</div>
+                    <div class="step-node">49. Job posted owner decides which user should do that job</div>
+                    <div class="step-node">50. If job owner selects a final user</div>
+                    <div class="step-node">51. That posted job should NOT be displayed to other users anymore</div>
+                    <div class="step-node">52. Job is now visible only to job owner and selected user</div>
+                </div>
+            </div>
+
+            <div class="section-box">
+                <h3 class="font-black text-blue-700 mb-6 border-b pb-2 uppercase text-sm tracking-widest">11. Job Completion Flow</h3>
+                <div class="flow-container">
+                    <div class="step-node">53. If job is completed by the user</div>
+                    <div class="step-node">54. Job owner can mark it as complete</div>
+                    <div class="step-node">55. Once marked as complete, the posted job becomes inactive</div>
+                    <div class="step-node">56. Inactive job is not displayed to any users</div>
+                </div>
+            </div>
+
+            <div class="section-box">
+                <h3 class="font-black text-blue-700 mb-6 border-b pb-2 uppercase text-sm tracking-widest">12. Job Reopening Flow</h3>
+                <div class="flow-container">
+                    <div class="step-node">57. If user didn't complete the job</div>
+                    <div class="step-node">58. Job owner can reopen that job</div>
+                    <div class="step-node">59. Once reopened, job is displayed to Steward users again</div>
+                    <div class="step-node">60. Same flow continues from job request (step 47)</div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="mt-12 section-box ark-box">
+            <h2 class="text-xl font-bold mb-4 text-slate-600 underline text-center">SUPPORTING SYSTEMS</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="p-4 bg-white border rounded">
+                    <p class="font-bold border-b mb-2">Chat System</p>
+                    <p class="text-sm">Built separately. Stores all chats. Integrated via iframe.</p>
+                </div>
+                <div class="p-4 bg-white border rounded">
+                    <p class="font-bold border-b mb-2">Notification System</p>
+                    <p class="text-sm">Push notifications. 2-week reminders.</p>
+                </div>
+                <div class="p-4 bg-white border rounded">
+                    <p class="font-bold border-b mb-2">Steward Database</p>
+                    <p class="text-sm">User profiles, Services, Jobs.</p>
+                </div>
+                <div class="p-4 bg-white border rounded">
+                    <p class="font-bold border-b mb-2">Ark Database</p>
+                    <p class="text-sm">User details, Organizations, Verification requests.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
